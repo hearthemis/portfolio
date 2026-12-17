@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>Portfolio — Rachelle J.</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Jura:wght@400;500;700&display=swap" rel="stylesheet">
+		<style>
+			:root {
+				--bg: #02030c;
+				--glow: #122a78;
+				--text: #e6ecff;
+				--muted: #94a3d1;
+				--accent: #63d4ff;
+				--panel: rgba(30, 55, 140, .22);
+				--line: rgba(130, 170, 255, .28);
+				color-scheme: dark;
+				box-sizing: border-box;
+				padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+			}
+
+			@media (prefers-color-scheme: light) {
+				:root:not([data-theme=dark]) {
+					--bg: #dfe6f7;
+					--glow: #fff;
+					--text: #0c1540;
+					--muted: #45538a;
+					--accent: #1747c9;
+					--panel: rgba(255, 255, 255, .6);
+					--line: rgba(30, 60, 160, .25);
+					color-scheme: light;
+				}
+			}
+
+			:root[data-theme=light] {
+				--bg: #dfe6f7;
+				--glow: #fff;
+				--text: #0c1540;
+				--muted: #45538a;
+				--accent: #1747c9;
+				--panel: rgba(255, 255, 255, .6);
+				--line: rgba(30, 60, 160, .25);
+				color-scheme: light;
+			}
+
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			body {
+				font-family: Jura, "Trebuchet MS", sans-serif;
+				font-weight: 500;
+				font-size: 18px;
+				line-height: 1.75;
+				color: var(--text);
+				background: radial-gradient(ellipse at 50% 110%, var(--glow), var(--bg) 70%) fixed var(--bg);
+				min-height: 100vh;
+			}
+
+			canvas {
+				position: fixed;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				pointer-events: none;
+			}
+
+			.wrap {
+				position: relative;
+				max-width: 1100px;
+				margin: auto;
+				padding: 48px 24px;
+				display: grid;
+				grid-template-columns: 220px 1fr;
+				gap: 48px;
+				padding-top: 24px;
+			}
+
+			header {
+				grid-column: 1/-1;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: baseline;
+				gap: 4px 20px;
+				padding-bottom: 12px;
+				border-bottom: 1px solid var(--line);
+			}
+
+			h1 {
+				font-size: 1.35rem;
+				font-weight: 500;
+				letter-spacing: .06em;
+				text-shadow: 0 0 12px var(--accent);
+			}
+
+			p.sub,
+			small {
+				color: var(--muted);
+			}
+
+			nav {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				align-self: start;
+			}
+
+			nav a {
+				color: var(--muted);
+				text-decoration: none;
+				font-size: 1.25rem;
+				padding: 8px 12px 8px 34px;
+				position: relative;
+				border-radius: 99px;
+			}
+
+			nav a::before {
+				content: "";
+				position: absolute;
+				left: 12px;
+				top: 50%;
+				width: 9px;
+				height: 9px;
+				margin-top: -4px;
+				border-radius: 50%;
+				border: 1px solid var(--line);
+			}
+
+			nav a:hover,
+			nav a[aria-current] {
+				color: var(--text);
+				background: var(--panel);
+			}
+
+			nav a[aria-current]::before {
+				background: var(--accent);
+				box-shadow: 0 0 12px 3px var(--accent);
+				border-color: var(--accent);
+			}
+
+			a:focus-visible,
+			button:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 3px;
+			}
+
+			section {
+				display: none;
+				min-width: 0;
+			}
+
+			section.on {
+				display: block;
+				animation: in .5s ease-out;
+			}
+
+			@keyframes in {
+				from {
+					opacity: 0;
+					transform: scale(.96);
+					filter: blur(8px);
+				}
+			}
+
+			h2 {
+				font-weight: 400;
+				font-size: 1.7rem;
+				margin-bottom: 16px;
+				padding-bottom: 8px;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.panel {
+				background: var(--panel);
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				padding: 20px;
+				backdrop-filter: blur(6px);
+			}
+
+			.saves {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+				gap: 12px;
+				margin-bottom: 16px;
+			}
+
+			.saves button {
+				font: inherit;
+				color: inherit;
+				background: none;
+				border: 1px solid transparent;
+				border-radius: 6px;
+				padding: 20px 8px 10px;
+				cursor: pointer;
+				perspective: 300px;
+			}
+
+			.saves button[aria-pressed=true] {
+				border-color: var(--line);
+				background: var(--panel);
+			}
+
+			.cube {
+				display: block;
+				width: 44px;
+				height: 44px;
+				margin: 0 auto 24px;
+				position: relative;
+				transform-style: preserve-3d;
+				transform: rotateX(-22deg) rotateY(35deg);
+			}
+
+			.cube i {
+				position: absolute;
+				inset: 0;
+				border: 1px solid var(--accent);
+				background: color-mix(in srgb, var(--accent) 18%, transparent);
+				transform: rotateY(var(--r)) translateZ(22px);
+			}
+
+			.cube i:nth-child(5) {
+				transform: rotateX(90deg) translateZ(22px);
+			}
+
+			button[aria-pressed=true] .cube {
+				animation: spin 6s linear infinite;
+			}
+
+			@keyframes spin {
+				to {
+					transform: rotateX(-22deg) rotateY(395deg);
+				}
+			}
+
+			ul {
+				list-style: none;
+			}
+
+			h3 {
+				margin: 16px 0 4px;
+			}
+
+			h3:first-child {
+				margin-top: 0;
+			}
+
+			.dots {
+				padding-left: 20px;
+				list-style: disc;
+			}
+
+			.dots li {
+				display: list-item;
+				border: 0;
+				padding: 3px 0;
+			}
+
+			li {
+				display: flex;
+				justify-content: space-between;
+				flex-wrap: wrap;
+				gap: 4px 16px;
+				padding: 10px 0;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.panel p + p {
+				margin-top: 10px;
+			}
+
+			.panel a {
+				color: var(--accent);
+			}
+
+			.tiles {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+				gap: 12px;
+				margin-top: 8px;
+			}
+
+			.panel .tiles a {
+				color: var(--muted);
+				text-decoration: none;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				padding: 16px;
+				background: var(--panel);
+			}
+
+			.panel .tiles a:hover {
+				border-color: var(--accent);
+			}
+
+			.tiles b {
+				display: block;
+				font-size: 1.35rem;
+				color: var(--accent);
+			}
+
+			#profil .panel {
+				font-size: 1.1rem;
+				padding: 28px;
+			}
+
+			.schema {
+				display: block;
+				width: 100%;
+				max-width: 440px;
+				margin: 12px auto;
+				font-size: 15px;
+				text-anchor: middle;
+				fill: var(--text);
+			}
+
+			.schema [text-anchor=start] {
+				text-anchor: start;
+			}
+
+			.schema [text-anchor=end] {
+				text-anchor: end;
+			}
+
+			.schema rect {
+				fill: color-mix(in srgb, var(--accent) 14%, transparent);
+				stroke: var(--accent);
+			}
+
+			.schema .z {
+				fill: none;
+				stroke: var(--muted);
+				stroke-dasharray: 5 4;
+			}
+
+			.schema .x {
+				fill: none;
+				stroke-dasharray: 3 3;
+			}
+
+			.schema path {
+				fill: none;
+				stroke: var(--muted);
+				stroke-width: 1.5;
+			}
+
+			.schema .f {
+				fill: var(--muted);
+				stroke: none;
+			}
+
+			.schema .d {
+				font-size: 13px;
+				fill: var(--muted);
+			}
+
+			.schema .p {
+				font-size: 13px;
+				fill: var(--accent);
+			}
+
+			footer {
+				grid-column: 1/-1;
+				color: var(--muted);
+				font-size: .9rem;
+			}
+
+			@media (max-width: 640px) {
+				.wrap {
+					grid-template-columns: 1fr;
+					gap: 24px;
+				}
+
+				nav {
+					flex-direction: row;
+					flex-wrap: wrap;
+				}
+
+				nav a {
+					font-size: 1rem;
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				* {
+					animation: none !important;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<canvas aria-hidden="true"></canvas>
+		<div class="wrap">
+			<header>
+				<h1>Rachelle J.</h1>
+			</header>
+			<nav aria-label="Menu principal">
+				<a href="#profil">Profil</a>
+				<a href="#formation">Formation</a>
+				<a href="#competences">Compétences</a>
+				<a href="#experiences">Expériences</a>
+				<a href="#sae">SAE</a>
+				<a href="#etude">Étude de cas</a>
+				<a href="#projets">Projets</a>
+				<a href="#tir">Tir sportif</a>
+				<a href="#contact">Contact</a>
+			</nav>
+			<main>
+				<section id="profil">
+					<h2>Profil</h2>
+					<div class="panel">
+						<p>Bonjour, je suis Rachelle, étudiante en 3e année de BUT Réseaux et Télécommunications, parcours Cybersécurité.</p>
+						<p>Ce que j’aime, c’est comprendre comment les choses fonctionnent et les faire fonctionner. En stage, j’ai pu concevoir un réseau et l’adapter aux besoins de la personne qui l’utilise au quotidien.</p>
+						<p>C’est après ce stage que j’ai décidé de m’orienter vers l’administration systèmes. J’y ai goûté le fait de suivre un projet complet, de l’audit du matériel jusqu’à la documentation remise aux utilisateurs.</p>
+						<p>En dehors des cours, je pratique le tir sportif en compétition, je suis déléguée de classe et secrétaire de l’association étudiante de mon département et je développe des applications. J’aime aussi le sport automobile et l’apprentissage des langues.</p>
+						<h3>Mes points forts</h3>
+						<ul class="dots">
+							<li><b>Aisance technique :</b> je suis à l’aise pour prendre en main du matériel et des outils, comme je l’ai fait pendant mon stage.</li>
+							<li><b>Sens des responsabilités :</b> je m’engage aussi comme secrétaire d’association.</li>
+							<li><b>Méticulosité :</b> j’aime le travail soigné et bien documenté.</li>
+							<li><b>Adaptation et autonomie :</b> face aux imprévus de mon stage, j’ai cherché et trouvé des solutions.</li>
+						</ul>
+						<h3>Aujourd’hui</h3>
+						<p>Je cherche un stage en administration systèmes et réseaux, de mi-mars à fin juin 2027, pour continuer à apprendre sur le terrain et prendre part à la vie d’une équipe.</p>
+						<h3>En bref</h3>
+						<div class="tiles">
+							<a href="#experiences"><b>8 semaines</b>de stage en systèmes et réseaux</a>
+							<a href="#formation"><b>4 certifications</b>Cisco, de 2025 à 2026</a>
+							<a href="#projets"><b>2 projets</b>d’applications mobiles : un en cours, un en réflexion</a>
+							<a href="#tir"><b>2024 et 2026</b>championnat de France de tir sportif</a>
+						</div>
+					</div>
+				</section>
+				<section id="formation">
+					<h2>Formation</h2>
+					<div class="panel">
+						<ul>
+							<li><span>BUT Réseaux et Télécommunications, parcours Cybersécurité</span><small>IUT de Belfort-Montbéliard, 2024-2027 (DUT obtenu en 2026)</small></li>
+							<li><span><a href="https://www.credly.com/badges/0824e661-c40b-4db1-9c25-a753e4b8a875/public_url" target="_blank" rel="noopener">CCNA: Enterprise Networking, Security &amp; Automation</a></span><small>Cisco, mars 2026</small></li>
+							<li><span><a href="https://www.credly.com/badges/e1a3ac04-08c3-4427-bd30-f2ad54a4355b/public_url" target="_blank" rel="noopener">CCNA: Switching, Routing, and Wireless Essentials</a></span><small>Cisco, février 2026</small></li>
+							<li><span><a href="https://www.credly.com/badges/f2961ee0-9e7e-40e7-aa36-bb8705b27bce/public_url" target="_blank" rel="noopener">CCNA Présentation des réseaux</a></span><small>Cisco, juin 2025</small></li>
+							<li><span><a href="https://www.credly.com/badges/173b83cc-1acb-4945-bc43-9fc95fd4f967/public_url" target="_blank" rel="noopener">Introduction à la Cybersécurité</a></span><small>Cisco, janvier 2025</small></li>
+							<li><span>Baccalauréat général, NSI et mathématiques, option mathématiques expertes</span><small>Lycée François Rabelais, 2024</small></li>
+						</ul>
+					</div>
+				</section>
+				<section id="experiences">
+					<h2>Expériences</h2>
+					<div class="panel">
+						<h3>Stage d’administratrice systèmes et réseaux</h3>
+						<p><small>L’Atelier de Longué, avril à mai 2026</small></p>
+						<ul class="dots">
+							<li>Audit et mise à jour du matériel déjà présent sur place.</li>
+							<li>Conception de l’architecture et mise en place du réseau informatique.</li>
+							<li>Développement d’une page de gestion en PHP communiquant avec la base de données d’un serveur RADIUS.</li>
+							<li>Rédaction d’une documentation pour les utilisateurs finaux.</li>
+						</ul>
+						<p><a href="#etude">Lire l’étude de cas</a></p>
+						<h3>CTF RhineTech, Mulhouse</h3>
+						<p><small>Novembre 2025</small></p>
+						<p>Participation à une compétition de cybersécurité de type « capture the flag », avec des challenges de stéganographie, d’audit réseau, de script et d’autres épreuves.</p>
+					</div>
+				</section>
+				<section id="etude">
+					<h2>Étude de cas : le réseau d’un coworking</h2>
+					<div class="panel">
+						<p><small>L’Atelier de Longué, stage de huit semaines, avril et mai 2026</small></p>
+						<h3>La situation de départ</h3>
+						<p>Un espace de coworking reprend les locaux d’une ancienne entreprise : matériel hérité sans documentation ni identifiants, postes encore rattachés à un domaine disparu, et une gestion des accès manuelle et chronophage pour le gérant.</p>
+						<h3>Les objectifs</h3>
+						<p>Sécuriser et segmenter le réseau, couper automatiquement les accès en fin d’abonnement, permettre une gestion sans compétences techniques et un accès à distance sûr, avec un budget logiciel proche de zéro.</p>
+						<h3>Mes réalisations</h3>
+						<ul class="dots">
+							<li>Reprise en main des postes hérités, sans les réinstaller.</li>
+							<li>Authentification individuelle au Wi-Fi avec un portail captif Zyxel, FreeRADIUS et MySQL, à la place d’une clef partagée.</li>
+							<li>Segmentation du réseau en VLAN.</li>
+							<li>Interface web en PHP pour créer, modifier et supprimer les accès, avec envoi des identifiants par e-mail.</li>
+							<li>Bureau à distance accessible uniquement par VPN SSL, sans exposer RDP sur Internet.</li>
+							<li>Documentation pour les utilisateurs et pour le gérant.</li>
+						</ul>
+						<h3>Les obstacles résolus</h3>
+						<ul class="dots">
+							<li><b>Contrôleur Wi-Fi partiellement défectueux :</b> un seul port fonctionnait. J’ai revu la topologie en reliant le contrôleur et les bornes à un commutateur central, sans achat de remplacement.</li>
+							<li><b>Dates d’expiration ramenées à 1970 :</b> j’ai fiabilisé la conversion des dates en PHP avec l’objet DateTime et une gestion des erreurs.</li>
+							<li><b>Connexion à distance bloquée :</b> après analyse avec tracert, j’ai ajouté la route et la règle de pare-feu manquantes, puis corrigé le format de l’identifiant Windows.</li>
+						</ul>
+						<h3>Le résultat</h3>
+						<p>Une infrastructure opérationnelle, des accès qui expirent automatiquement et un gérant autonome, qui consacre nettement moins de temps à la gestion du réseau. La suite envisagée : la supervision par SNMP.</p>
+					</div>
+				</section>
+				<section id="sae">
+					<h2>SAE</h2>
+					<div class="saves"></div>
+					<div class="panel" aria-live="polite"></div>
+				</section>
+				<section id="projets">
+					<h2>Projets</h2>
+					<div class="saves"></div>
+					<div class="panel" aria-live="polite"></div>
+				</section>
+				<section id="tir">
+					<h2>Tir sportif</h2>
+					<div class="panel">
+						<p>Je pratique le tir sportif en compétition depuis 2019 et j’ai participé au championnat de France en 2024 et en 2026. Cette expérience m’a appris à m’auto-analyser, et j’observe une progression dans mes résultats.</p>
+						<h3>Ce qu’il m’apporte</h3>
+						<ul class="dots">
+							<li><b>Concentration :</b> rester attentive à chaque geste, comme lors de la configuration d’un équipement.</li>
+							<li><b>Gestion du stress :</b> garder mon calme sous pression, utile face à une panne.</li>
+							<li><b>Rigueur :</b> appliquer des règles de sécurité strictes, sans raccourci.</li>
+							<li><b>Auto-analyse et persévérance :</b> étudier mes résultats, identifier ce qui peut être amélioré et progresser.</li>
+						</ul>
+						<p>Cette pratique m’a aussi donné l’idée d’une application mobile de chronométrage et de suivi des résultats. <a href="#projets">Voir mes projets</a></p>
+					</div>
+				</section>
+				<section id="competences">
+					<h2>Compétences</h2>
+					<div class="panel">
+						<ul>
+							<li><span>Systèmes</span><small>Serveurs HPE ProLiant et virtuels, Debian, Ubuntu, Windows Server</small></li>
+							<li><span>Virtualisation</span><small>Proxmox, VirtualBox, Docker</small></li>
+							<li><span>Services et développement</span><small>Active Directory, FreeRADIUS, MySQL, PHP</small></li>
+							<li><span>Réseaux</span><small>Conception, segmentation, VLAN, NAT</small></li>
+							<li><span>Sécurité</span><small>Pare-feu Zyxel et Stormshield, portails captifs, VPN</small></li>
+							<li><span>Diagnostic et supervision</span><small>Wireshark, SNMP</small></li>
+							<li><span>Qualités</span><small>Adaptation, analyse, autonomie, sens des responsabilités</small></li>
+							<li><span>Langues</span><small>Anglais, espagnol (B2)</small></li>
+							<li><span>Activités</span><small>Tir sportif en compétition, déléguée de classe, secrétaire de l’association étudiante R&amp;T, développement, sport automobile, langues</small></li>
+						</ul>
+					</div>
+				</section>
+				<section id="contact">
+					<h2>Contact</h2>
+					<div class="panel">
+						<p>Vous proposez un stage en systèmes et réseaux de mi-mars à fin juin 2027 ? Parlons-en.</p>
+						<p><a href="mailto:rachelle.junaux@edu.univ-fcomte.fr">rachelle.junaux@edu.univ-fcomte.fr</a></p>
+						<p>Mon code : <a href="https://github.com/hearthemis" target="_blank" rel="noopener">github.com/hearthemis</a></p>
+					</div>
+				</section>
+			</main>
+			<footer>Naviguez avec la souris ou les flèches haut et bas du clavier.</footer>
+		</div>
+		<template id="sae-reseau">
+			<h3>Le contexte</h3>
+			<p>Le scénario : l’entreprise qui organise la compétition WorldSkills à Lyon grandit, jusqu’à environ 120 salariés, et doit renouveler son réseau. Une organisation partenaire, installée sur un autre site, doit pouvoir utiliser la même infrastructure.</p>
+			<h3>L’objectif</h3>
+			<p>Relier les deux sites, permettre à chacun de continuer à travailler même si un équipement tombe en panne, et rendre certains services accessibles depuis Internet sans exposer le reste de l’entreprise.</p>
+			<h3>Schéma</h3>
+			<svg class="schema" viewBox="0 0 360 640" role="img" aria-label="Schéma du réseau : le site distant et l’Internet simulé rejoignent un routeur WAN, relié aux deux routeurs de bordure du siège, puis à deux cœurs de réseau, deux commutateurs d’accès et un hyperviseur ESXi qui porte les VLAN.">
+				<path d="M85 62L150 104"/>
+				<path d="M275 62L210 104"/>
+				<path d="M150 152L85 196"/>
+				<path d="M210 152L275 196"/>
+				<path d="M153 219L207 219"/>
+				<path d="M80 242L80 296"/>
+				<path d="M280 242L280 296"/>
+				<path d="M153 314L207 314"/>
+				<path d="M153 326L207 326"/>
+				<path d="M80 342L80 392"/>
+				<path d="M280 342L280 392"/>
+				<path d="M110 342L250 392"/>
+				<path d="M250 342L110 392"/>
+				<path d="M80 424L80 464"/>
+				<path d="M280 424L280 464"/>
+				<rect x="5" y="10" width="160" height="52" rx="6"/><text x="85.0" y="32">Site distant</text><text class="d" x="85.0" y="50">AD, DNS, DHCP</text>
+				<rect x="195" y="10" width="160" height="52" rx="6"/><text x="275.0" y="32">Internet simulé</text><text class="d" x="275.0" y="50">Serveurs et clients</text>
+				<rect x="105" y="104" width="150" height="48" rx="6"/><text x="180.0" y="124">Routeur WAN</text><text class="d" x="180.0" y="142">VRF MAN et INET</text>
+				<rect x="5" y="196" width="148" height="46" rx="6"/><text x="79.0" y="215">Bordure 1</text><text class="d" x="79.0" y="233">Routeur Cisco</text>
+				<rect x="207" y="196" width="148" height="46" rx="6"/><text x="281.0" y="215">Bordure 2</text><text class="d" x="281.0" y="233">Routeur Cisco</text>
+				<rect x="5" y="296" width="148" height="46" rx="6"/><text x="79.0" y="315">Cœur 1</text><text class="d" x="79.0" y="333">Commutateur L3</text>
+				<rect x="207" y="296" width="148" height="46" rx="6"/><text x="281.0" y="315">Cœur 2</text><text class="d" x="281.0" y="333">Commutateur L3</text>
+				<rect x="5" y="392" width="155" height="32" rx="6"/><text x="82.5" y="413">Accès 1</text>
+				<rect x="200" y="392" width="155" height="32" rx="6"/><text x="277.5" y="413">Accès 2</text>
+				<text class="p" text-anchor="end" x="92" y="90">OSPF</text>
+				<text class="p" text-anchor="start" x="268" y="90">BGP</text>
+				<text class="p" x="180" y="186">OSPF + BGP</text>
+				<text class="p" x="180" y="212">HSRP</text>
+				<text class="p" x="180" y="284">HSRP + LACP</text>
+				<rect class="z" x="5" y="464" width="350" height="171" rx="6"/><text x="180" y="486">Siège : machines virtuelles (ESXi)</text>
+				<rect x="15" y="498" width="160" height="56" rx="6"/><text x="95.0" y="522">Serveurs</text><text class="d" x="95.0" y="540">VLAN 10</text>
+				<rect x="185" y="498" width="160" height="56" rx="6"/><text x="265.0" y="522">Clients</text><text class="d" x="265.0" y="540">VLAN 20</text>
+				<rect x="15" y="566" width="160" height="60" rx="6"/><text x="95.0" y="592">DMZ</text><text class="d" x="95.0" y="610">VLAN 30, OPNsense</text>
+				<rect x="185" y="566" width="160" height="60" rx="6"/><text x="265.0" y="592">Administration</text><text class="d" x="265.0" y="610">VLAN 99</text>
+			</svg>
+			<p><small>Schéma simplifié. De haut en bas : l’extérieur, les routeurs, les commutateurs, puis les serveurs et les postes du siège.</small></p>
+			<h3>Les solutions mises en place</h3>
+			<ul class="dots">
+				<li><b>Continuer malgré une panne :</b> les équipements essentiels sont en double. Si l’un s’arrête, l’autre prend le relais automatiquement (HSRP).</li>
+				<li><b>Limiter les risques :</b> les serveurs, les postes des salariés et l’administration sont sur des réseaux séparés (VLAN).</li>
+				<li><b>Relier les sites :</b> le site distant passe par une liaison privée, séparée du trafic Internet (OSPF, BGP, VRF).</li>
+				<li><b>Ouvrir sans exposer :</b> le site web est isolé dans une zone à part (DMZ), derrière un pare-feu. La messagerie web est aussi accessible depuis Internet (NAT).</li>
+			</ul>
+			<h3>Le résultat</h3>
+			<ul class="dots">
+				<li><b>Panne simulée sur un routeur :</b> aucune coupure, avec 307 messages de test envoyés et 307 reçus.</li>
+				<li><b>Panne simulée au cœur du réseau :</b> un seul message de test perdu avant la reprise.</li>
+				<li><b>Depuis l’Internet simulé :</b> le site web et la messagerie répondent.</li>
+			</ul>
+		</template>
+		<template id="sae-audit">
+			<h3>Le contexte</h3>
+			<p>Dans un entrepôt de viande, le froid est piloté par un automate et surveillé à l’écran. Si quelqu’un en prend le contrôle, ou si la surveillance s’arrête sans alerte, la température monte et la marchandise est perdue. Le projet reproduit cette situation sur une plateforme simulée.</p>
+			<h3>L’objectif</h3>
+			<p>Comprendre l’installation, trouver ses failles, puis la sécuriser sans jamais arrêter le froid : dans l’industrie, la production passe avant tout.</p>
+			<h3>Les failles trouvées</h3>
+			<ul class="dots">
+				<li><b>Commandes ouvertes à tous :</b> n’importe quel poste du réseau pouvait modifier les températures demandées, sans mot de passe.</li>
+				<li><b>Écran de surveillance sans protection :</b> il s’ouvrait sans compte.</li>
+				<li><b>Aucune alerte :</b> si les mesures s’arrêtaient, personne n’était prévenu.</li>
+				<li><b>Un élément inconnu :</b> un programme sans lien avec le froid tentait de contacter une autre machine toutes les 60 secondes.</li>
+			</ul>
+			<h3>Schéma</h3>
+			<svg class="schema" viewBox="0 0 360 640" role="img" aria-label="Schéma de l’architecture sécurisée : un poste distant passe par un VPN WireGuard et le pare-feu OPNsense, qui sépare la zone d’administration avec le SIEM Wazuh et la zone industrielle avec le proxy HTTPS, la supervision, l’automate et les capteurs.">
+				<defs><marker id="fl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f" d="M0 0L8 4L0 8Z"/></marker></defs>
+				<path marker-end="url(#fl)" d="M180 52L180 98"/>
+				<path marker-end="url(#fl)" d="M62 150L62 184"/>
+				<path marker-end="url(#fl)" d="M250 150L250 222"/>
+				<path marker-end="url(#fl)" d="M145 245L122 245"/>
+				<rect x="80" y="6" width="200" height="46" rx="6"/><text x="180.0" y="25">Poste distant</text><text class="d" x="180.0" y="43">Réseau non maîtrisé</text>
+				<rect x="30" y="100" width="300" height="50" rx="6"/><text x="180.0" y="121">Pare-feu OPNsense</text><text class="d" x="180.0" y="139">Refus par défaut, journalisé</text>
+				<text class="p" text-anchor="start" x="190" y="80">VPN WireGuard</text>
+				<rect class="z" x="3" y="186" width="118" height="118" rx="6"/><text x="62" y="208">Zone admin</text>
+				<rect x="12" y="222" width="100" height="50" rx="6"/><text x="62.0" y="243">Wazuh</text><text class="d" x="62.0" y="261">SIEM</text>
+				<text class="p" x="62" y="293">journaux</text>
+				<rect class="z" x="136" y="186" width="221" height="450" rx="6"/><text x="168" y="208" text-anchor="start">Zone OT</text>
+				<rect x="147" y="224" width="200" height="50" rx="6"/><text x="247.0" y="245">Proxy HTTPS</text><text class="d" x="247.0" y="263">Compte obligatoire</text>
+				<path marker-end="url(#fl)" d="M247 274L247 302"/>
+				<rect class="z" x="147" y="304" width="200" height="322" rx="6"/><text class="d" x="247" y="324">Procédé (conteneurs)</text>
+				<rect x="157" y="334" width="180" height="46" rx="6"/><text x="247.0" y="353">Supervision</text><text class="d" x="247.0" y="371">FUXA</text>
+				<path marker-end="url(#fl)" d="M247 380L247 412"/>
+				<text class="p" text-anchor="start" x="255" y="401">Modbus</text>
+				<rect x="157" y="414" width="180" height="46" rx="6"/><text x="247.0" y="433">Automate</text><text class="d" x="247.0" y="451">OpenPLC</text>
+				<path marker-end="url(#fl)" d="M247 460L247 492"/>
+				<text class="p" text-anchor="start" x="255" y="481">Modbus</text>
+				<rect x="157" y="494" width="180" height="46" rx="6"/><text x="247.0" y="513">Capteurs</text><text class="d" x="247.0" y="531">4 chambres froides</text>
+				<rect class="x" x="157" y="566" width="180" height="50" rx="6"/><text x="247.0" y="587">Conteneur inconnu</text><text class="d" x="247.0" y="605">Sortie bloquée</text>
+			</svg>
+			<p><small>Schéma simplifié de l’architecture mise en place. « OT » désigne la partie industrielle.</small></p>
+			<h3>Les solutions mises en place</h3>
+			<ul class="dots">
+				<li><b>Contrôler les accès :</b> une seule entrée web chiffrée (HTTPS), avec un compte obligatoire pour la surveillance.</li>
+				<li><b>Surveiller à distance sans pouvoir agir :</b> la connexion sécurisée (VPN) permet de lire les mesures, et les commandes testées vers le froid ont été bloquées.</li>
+				<li><b>Cloisonner :</b> un pare-feu sépare les zones, refuse tout ce qui n’est pas autorisé et en garde la trace.</li>
+				<li><b>Être prévenu :</b> un outil central (Wazuh) alerte en cas d’accès refusé, de température anormale ou d’absence de mesures.</li>
+			</ul>
+			<h3>Le résultat</h3>
+			<ul class="dots">
+				<li><b>Moins d’exposition :</b> 8 accès industriels ouverts sur le réseau au départ, 0 après.</li>
+				<li><b>Production préservée :</b> les échanges entre les machines du froid sont restés identiques, à 2,5 % près.</li>
+				<li><b>Vérifié par des tests :</b> 32 conformes sur 34. Les 2 autres n’ont pas été faits, car ils demandaient de toucher au système de froid.</li>
+			</ul>
+		</template>
+		<script>
+			const projects = [
+				[
+					"Messagerie",
+					"Projet de messagerie mobile (en réflexion)",
+					"Un projet que je souhaite mettre en place, encore au stade de la réflexion : une alternative aux messageries existantes, pour un petit groupe de personnes, comme un groupe d’amis.<br><br>L’idée centrale : une application qui ne soit pas envahissante, avec les fonctionnalités dont nous avons vraiment besoin et la possibilité d’ajouter celles que nous souhaitons.<br><br>Fonctionnalités envisagées : messages à un utilisateur précis, discussions de groupe sur des canaux, appels et envoi de photos.<br><br>À plus long terme : une version pour PC."
+				],
+				[
+					"Tir sportif",
+					"Application mobile pour le tir sportif (en cours)",
+					"J’ai commencé à développer cette application mobile afin de pouvoir m’entraîner seule, sans avoir besoin de quelqu’un pour faire les appels de tir.<br><br>Fonctionnement d’une séance :<br>1. Je choisis la discipline que je veux.<br>2. Les ordres de tir de cette discipline sont énoncés et le chronomètre est lancé.<br>3. À la fin, j’enregistre mes résultats avec la date de la séance.<br><br>L’historique des séances est enregistré en local sur le téléphone et reste consultable. Ce choix permet à l’application de fonctionner sans connexion et, surtout par souci de sécurité, de ne sauvegarder aucune donnée sur un serveur. Les statistiques montrent l’évolution au fil des entraînements."
+				]
+			];
+
+			const sae = [
+				[
+					"Siège et site distant",
+					"Réseau siège et site distant (2026)",
+					"Infrastructure de type WorldSkills montée en équipe en 8 jours : routeurs et commutateurs Cisco, machines virtuelles sous Proxmox et ESXi, pare-feu OPNsense.<br><br>Outils : Cisco, OPNsense, ESXi, GNS3",
+					"sae-reseau"
+				],
+				[
+					"Chaîne du froid",
+					"Audit de sécurité d’une chaîne du froid (2026)",
+					"Équipe de 3. Audit en boîte noire d’une plateforme industrielle simulée (SCADA, OpenPLC), puis architecture cible en zones de sécurité derrière un pare-feu, avec un SIEM.<br><br>Outils : Wazuh, OPNsense, IDS/IPS",
+					"sae-audit"
+				]
+			];
+
+			function menu(section, items) {
+				const saves = section.querySelector('.saves');
+				const detail = section.querySelector('.panel');
+
+				function pick(i) {
+					const p = items[i];
+					detail.innerHTML = `<h3>${p[1]}</h3><p>${p[2]}</p>`
+						+ (p[3] ? document.getElementById(p[3]).innerHTML : '');
+					[...saves.children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+				}
+
+				items.forEach((p, i) => {
+					const b = document.createElement('button');
+					b.innerHTML = '<span class="cube">' + [0, 90, 180, 270, 0]
+						.map(r => `<i style="--r:${r}deg"></i>`)
+						.join('') + '</span>' + p[0];
+					b.onclick = () => pick(i);
+					saves.append(b);
+				});
+
+				pick(0);
+			}
+
+			menu(document.getElementById('projets'), projects);
+			menu(document.getElementById('sae'), sae);
+
+			const links = [...document.querySelectorAll('nav a')];
+			const ids = links.map(a => a.hash.slice(1));
+			let cur = 0;
+
+			function route() {
+				cur = Math.max(0, ids.indexOf(location.hash.slice(1)));
+				links.forEach((a, i) => {
+					i === cur
+						? a.setAttribute('aria-current', 'page')
+						: a.removeAttribute('aria-current');
+					document.getElementById(ids[i]).classList.toggle('on', i === cur);
+				});
+			}
+
+			addEventListener('hashchange', route);
+			route();
+
+			addEventListener('keydown', e => {
+				const d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+				if (!d) return;
+				e.preventDefault();
+				const n = (cur + d + ids.length) % ids.length;
+				location.hash = ids[n];
+				links[n].focus({ preventScroll: true });
+			});
+
+			const c = document.querySelector('canvas');
+			const x = c.getContext('2d');
+			const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+			function size() {
+				c.width = innerWidth;
+				c.height = innerHeight;
+			}
+
+			function draw(t) {
+				x.clearRect(0, 0, c.width, c.height);
+				const col = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+
+				for (let k = 0; k < 7; k++) {
+					for (let j = 0; j < 14; j++) {
+						const a = t / 2600 + k * .9 - j * .045;
+						const r = Math.min(c.width, c.height) * (.22 + k * .035);
+						x.globalAlpha = (1 - j / 14) * .55;
+						x.fillStyle = col;
+						x.shadowColor = col;
+						x.shadowBlur = 14;
+						x.beginPath();
+						x.arc(
+							c.width * .72 + Math.cos(a) * r,
+							c.height * .45 + Math.sin(a * (1 + k * .13)) * r * .55,
+							3.2 - j * .2,
+							0,
+							7
+						);
+						x.fill();
+					}
+				}
+
+				if (!still) requestAnimationFrame(draw);
+			}
+
+			addEventListener('resize', () => {
+				size();
+				if (still) draw(4000);
+			});
+			size();
+			draw(4000);
+		</script>
+	</body>
+</html>
